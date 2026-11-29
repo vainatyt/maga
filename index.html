@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<title>Магистратура 2027 — Гайд Ивана</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f0f1a; color: #e8e8f0; line-height: 1.5; overflow-x: hidden; }
+  body { padding-bottom: 80px; }
+  
+  .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 24px 20px 32px; border-radius: 0 0 24px 24px; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3); }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 14px; opacity: 0.9; }
+  .header .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; font-size: 12px; margin-top: 8px; }
+  
+  .tabs { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: #1a1a2e; border-top: 1px solid #2a2a3e; z-index: 100; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+  .tab { flex: 1; text-align: center; padding: 10px 4px; cursor: pointer; transition: all 0.2s; color: #888; font-size: 11px; }
+  .tab.active { color: #667eea; }
+  .tab .icon { font-size: 22px; display: block; margin-bottom: 2px; }
+  
+  .content { padding: 20px 16px; display: none; }
+  .content.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .card { background: #1a1a2e; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid #2a2a3e; }
+  .card h3 { font-size: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .card p { font-size: 14px; color: #b0b0c0; }
+  
+  .priority-1 { border-left: 4px solid #f5a623; }
+  .priority-2 { border-left: 4px solid #4a90e2; }
+  .priority-3 { border-left: 4px solid #50c878; }
+  
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; margin-right: 4px; }
+  .tag-1 { background: rgba(245, 166, 35, 0.2); color: #f5a623; }
+  .tag-2 { background: rgba(74, 144, 226, 0.2); color: #4a90e2; }
+  .tag-3 { background: rgba(80, 200, 120, 0.2); color: #50c878; }
+  
+  .matrix { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .matrix th, .matrix td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #2a2a3e; }
+  .matrix th { background: #2a2a3e; font-weight: 600; color: #e8e8f0; position: sticky; top: 0; }
+  .matrix td:first-child { text-align: left; font-weight: 500; }
+  .matrix .total { background: rgba(102, 126, 234, 0.15); font-weight: 700; color: #667eea; }
+  .matrix .high { color: #50c878; font-weight: 700; }
+  .matrix .mid { color: #f5a623; }
+  .matrix .low { color: #888; }
+  .matrix-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  
+  .checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: #1a1a2e; border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; border: 1px solid #2a2a3e; }
+  .checklist-item.checked { background: #1e2a1e; border-color: #50c878; }
+  .checklist-item.checked .item-title { text-decoration: line-through; color: #888; }
+  .check-box { width: 24px; height: 24px; border: 2px solid #667eea; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .checklist-item.checked .check-box { background: #50c878; border-color: #50c878; }
+  .checklist-item.checked .check-box::after { content: '✓'; color: white; font-weight: bold; }
+  .item-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .item-desc { font-size: 12px; color: #888; }
+  .item-deadline { display: inline-block; background: #2a2a3e; padding: 2px 8px; border-radius: 8px; font-size: 11px; margin-top: 6px; color: #f5a623; }
+  
+  .calc-vuz { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .calc-vuz-btn { flex: 1 1 calc(50% - 4px); padding: 12px; background: #1a1a2e; border: 2px solid #2a2a3e; border-radius: 12px; color: #e8e8f0; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.2s; }
+  .calc-vuz-btn.active { border-color: #667eea; background: rgba(102, 126, 234, 0.15); }
+  .calc-action { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #1a1a2e; border-radius: 12px; margin-bottom: 8px; cursor: pointer; border: 1px solid #2a2a3e; }
+  .calc-action.selected { border-color: #50c878; background: #1e2a1e; }
+  .calc-points { font-size: 18px; font-weight: 700; color: #50c878; }
+  .calc-total { background: linear-gradient(135deg, #667eea, #764ba2); padding: 20px; border-radius: 16px; text-align: center; margin-top: 16px; }
+  .calc-total .label { font-size: 13px; opacity: 0.9; }
+  .calc-total .value { font-size: 36px; font-weight: 800; margin-top: 4px; }
+  .calc-total .max { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+  
+  .timeline-item { position: relative; padding-left: 28px; padding-bottom: 20px; border-left: 2px solid #2a2a3e; margin-left: 10px; }
+  .timeline-item:last-child { border-left: 2px solid transparent; }
+  .timeline-item::before { content: ''; position: absolute; left: -7px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #667eea; border: 2px solid #0f0f1a; }
+  .timeline-month { font-size: 14px; font-weight: 700; color: #667eea; margin-bottom: 4px; }
+  .timeline-text { font-size: 13px; color: #b0b0c0; }
+  
+  .progress-bar { background: #2a2a3e; height: 8px; border-radius: 4px; overflow: hidden; margin: 12px 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #50c878, #667eea); transition: width 0.3s; border-radius: 4px; }
+  .progress-text { font-size: 13px; color: #888; text-align: center; }
+  
+  .alert { background: rgba(245, 166, 35, 0.1); border: 1px solid rgba(245, 166, 35, 0.3); border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 13px; }
+  .alert strong { color: #f5a623; }
+  
+  .section-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2a2a3e; }
+  
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-box { background: #1a1a2e; padding: 14px; border-radius: 12px; text-align: center; border: 1px solid #2a2a3e; }
+  .stat-value { font-size: 24px; font-weight: 800; color: #667eea; }
+  .stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 Магистратура 2027</h1>
+  <p>Стратегия поступления Ивана Ерофеева</p>
+  <span class="badge">СПбГУ ФИИТ → Москва</span>
+</div>
+
+<!-- TAB 1: ОБЗОР -->
+<div class="content active" id="tab-overview">
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-value">6</div>
+      <div class="stat-label">Вузов в плане</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">4</div>
+      <div class="stat-label">Ключевых действия</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">~4.0</div>
+      <div class="stat-label">Средний балл</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">6 мес</div>
+      <div class="stat-label">До подачи</div>
+    </div>
+  </div>
+
+  <div class="section-title">🎯 Приоритеты</div>
+  
+  <div class="card priority-1">
+    <h3><span class="tag tag-1">ТОП-1</span> МФТИ ФПМИ</h3>
+    <p>Главная цель. Бэкенд, распределённые системы. Потолок ИД: до 40 баллов или БВИ за победу в конференции МФТИ.</p>
+  </div>
+  
+  <div class="card priority-1">
+    <h3><span class="tag tag-1">ТОП-1</span> НИЯУ МИФИ (ИИКС)</h3>
+    <p>Параллельная цель в Москве. Потолок ИД: 15 баллов. Реально набрать 14 из 15.</p>
+  </div>
+  
+  <div class="card priority-2">
+    <h3><span class="tag tag-2">БАЗА</span> СПбГУ (ПМ-ПУ / МКН)</h3>
+    <p>Родной вуз. Потолок ИД: до 50 баллов. ⚠️ ИД работают только при ≥65 баллах за экзамен.</p>
+  </div>
+  
+  <div class="card priority-2">
+    <h3><span class="tag tag-2">БАЗА</span> СПбПУ (ИКНК)</h3>
+    <p>Потолок ИД: 10 баллов. Без красного диплома — только через ФИЭБ (до 10 баллов).</p>
+  </div>
+  
+  <div class="card priority-3">
+    <h3><span class="tag tag-3">СТРАХОВКА</span> ЛЭТИ (ФКТИ)</h3>
+    <p>Самый щедрый вуз. Потолок ИД: 75 баллов. Реально набрать 25+ — это огромная фора.</p>
+  </div>
+  
+  <div class="card priority-3">
+    <h3><span class="tag tag-3">СТРАХОВКА</span> РТУ МИРЭА</h3>
+    <p>Потолок ИД: 10–15 баллов. Простой запасной аэродром.</p>
+  </div>
+
+  <div class="alert">
+    <strong>⚡ Ключевая идея:</strong> Не учим новое, а оформляем то, что уже делаем (ВКР + пет-проект) в официальные документы. Это даёт 30–50 баллов без ущерба для подготовки к экзаменам.
+  </div>
+</div>
+
+<!-- TAB 2: МАТРИЦА -->
+<div class="content" id="tab-matrix">
+  <div class="section-title">📊 Матрица баллов</div>
+  <p style="font-size:13px;color:#888;margin-bottom:12px;">Сколько баллов даёт каждое действие в каждом вузе</p>
+  
+  <div class="card" style="padding:8px;">
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Действие</th>
+            <th>МФТИ</th>
+            <th>МИФИ</th>
+            <th>СПбГУ</th>
+            <th>СПбПУ</th>
+            <th>ЛЭТИ</th>
+            <th>МИРЭА</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>📜 ПО для ЭВМ (Роспатент)</td>
+            <td>5</td>
+            <td>5</td>
+            <td>10</td>
+            <td>0</td>
+            <td>5</td>
+            <td>4</td>
+          </tr>
+          <tr>
+            <td>📝 Тезисы + доклад (РИНЦ)</td>
+            <td>10</td>
+            <td>6</td>
+            <td>10</td>
+            <td>0</td>
+            <td>5</td>
+            <td>4</td>
+          </tr>
+          <tr>
+            <td>✉️ Рекомендация (GPA≥4.0)</td>
+            <td>0</td>
+            <td>3</td>
+            <td>0</td>
+            <td>0</td>
+            <td>10</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td>🎓 ВКР «Отлично»</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>5</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td>💻 ФИЭБ (серебро)</td>
+            <td>0</td>
+            <td>4</td>
+            <td>0</td>
+            <td>8</td>
+            <td>0</td>
+            <td>0</td>
+          </tr>
+          <tr class="total">
+            <td>ИТОГО</td>
+            <td>15</td>
+            <td>18</td>
+            <td>20</td>
+            <td>8</td>
+            <td>25</td>
+            <td>8</td>
+          </tr>
+          <tr>
+            <td style="color:#888;font-size:11px;">Потолок ИД</td>
+            <td style="color:#888;font-size:11px;">40</td>
+            <td style="color:#888;font-size:11px;">15</td>
+            <td style="color:#888;font-size:11px;">50+</td>
+            <td style="color:#888;font-size:11px;">10</td>
+            <td style="color:#888;font-size:11px;">75</td>
+            <td style="color:#888;font-size:11px;">15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:20px;">🏆 Лучшие вузы для твоих ИД</div>
+  
+  <div class="card priority-3">
+    <h3>🥇 ЛЭТИ — 25 баллов</h3>
+    <p>Идеальный кандидат. Даже средний экзамен + 25 баллов ИД = бюджет.</p>
+  </div>
+  
+  <div class="card priority-2">
+    <h3>🥈 СПбГУ — 20 баллов</h3>
+    <p>Отличный задел. Главное — не провалить экзамен ниже 65 баллов.</p>
+  </div>
+  
+  <div class="card priority-1">
+    <h3>🥉 МИФИ — 18 баллов</h3>
+    <p>Почти максимум из возможного. Топ-10% конкурсных списков.</p>
+  </div>
+  
+  <div class="card priority-1">
+    <h3>4️⃣ МФТИ — 15+ баллов</h3>
+    <p>Если работа победит в конкурсе научных работ — будет 40 баллов и БВИ.</p>
+  </div>
+</div>
+
+<!-- TAB 3: КАЛЕНДАРЬ -->
+<div class="content" id="tab-calendar">
+  <div class="section-title">📅 Календарь действий</div>
+  
+  <div class="timeline-item">
+    <div class="timeline-month">Декабрь 2026</div>
+    <div class="timeline-text">
+      • Подать заявку на регистрацию ПО для ЭВМ в Роспатент<br>
+      • Написать тезисы (2–4 стр.) для конференции МФТИ<br>
+      • Поговорить с научруком о рекомендательном письме
+    </div>
+  </div>
+  
+  <div class="timeline-item">
+    <div class="timeline-month">Январь 2027</div>
+    <div class="timeline-text">
+      • Подать тезисы в оргкомитет конференции МФТИ<br>
+      • Начать подготовку к ФИЭБ (для СПбПУ)
+    </div>
+  </div>
+  
+  <div class="timeline-item">
+    <div class="timeline-month">Февраль 2027</div>
+    <div class="timeline-text">
+      • Контроль статуса заявки в Роспатенте<br>
+      • Регистрация на олимпиаду «Petropolitan Science» (СПбГУ)
+    </div>
+  </div>
+  
+  <div class="timeline-item">
+    <div class="timeline-month">Март 2027</div>
+    <div class="timeline-text">
+      • Получение свидетельства Роспатента<br>
+      • Выступление на конференции МФТИ<br>
+      • Сдать ФИЭБ
+    </div>
+  </div>
+  
+  <div class="timeline-item">
+    <div class="timeline-month">Апрель 2027</div>
+    <div class="timeline-text">
+      • Подписание рекомендательного письма у декана<br>
+      • Активная подготовка к вступительным экзаменам
+    </div>
+  </div>
+  
+  <div class="timeline-item">
+    <div class="timeline-month">Май 2027</div>
+    <div class="timeline-text">
+      • Защита ВКР — цель «Отлично»<br>
+      • Сбор всех документов в одну папку
+    </div>
+  </div>
+  
+  <div class="timeline-item">
+    <div class="timeline-month">Июнь 2027</div>
+    <div class="timeline-text">
+      • Подача документов во все 6 вузов<br>
+      • Загрузка сканов всех свидетельств в ЛК
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: ЧЕК-ЛИСТ -->
+<div class="content" id="tab-checklist">
+  <div class="section-title">✅ Чек-лист действий</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="progress-text" id="progress-text">0 из 8 выполнено</div>
+  
+  <div style="margin-top:16px;">
+    <div class="checklist-item" data-id="1">
+      <div class="check-box"></div>
+      <div>
+        <div class="item-title">📜 Подать заявку на ПО для ЭВМ в Роспатент</div>
+        <div class="item-desc">Через Госуслуги, бесплатно. На базе пет-проекта или ВКР.</div>
+        <div class="item-deadline">⏰ Декабрь 2026</div>
+      </div>
+    </div>
+    
+    <div class="checklist-item" data-id="2">
+      <div class="check-box"></div>
+      <div>
+        <div class="item-title">📝 Написать тезисы для конференции МФТИ</div>
+        <div class="item-desc">2–4 страницы по теме ВКР. Формат — на сайте ФПМИ.</div>
+        <div class="item-deadline">⏰ Декабрь 2026</div>
+      </div>
+    </div>
+    
+    <div class="checklist-item" data-id="3">
+      <div class="check-box"></div>
+      <div>
+        <div class="item-title">🤝 Поговорить с научруком</div>
+        <div class="item-desc">О тезисах, рекомендательном письме и соавторстве в Роспатенте.</div>
+        <div class="item-deadline">⏰ Декабрь 2026</div>
+      </div>
+    </div>
+    
+    <div class="checklist-item" data-id="4">
+      <div class="check-box"></div>
+      <div>
+        <div class="item-title">📤 Подать тезисы в оргкомитет</div>
+        <div class="item-desc">Конференция МФТИ, дедлайн обычно январь-февраль.</div>
+        <div class="item-deadline">⏰ Январь 2027</div>
+      </div>
+    </div>
+    
+    <div class="checklist-item" data-id="5">
+      <div class="check-box"></div>
+      <div>
+        <div class="item-title">💻 Сдать ФИЭБ (для СПбПУ)</div>
+        <div class="item-desc">Онлайн-тест, цель — серебряный уровень (8 баллов).</div>
+        <div class="item-deadline">⏰ Март 2027</div>
+      </div>
+    </div>
+    
+    <div class="checklist-item" data-id="6">
+      <div class="check-box"></div>
+      <div>
+        <div class="item-title">✉️ Получить рекомендательное письмо</div>
+        <div class="item-desc">С подписью декана/завкафедрой и указанием GPA 4.0.</div>
+        <div class="item-deadline">⏰ Апрель 2027</div>
+      </div>
+    </div>
+    
+    <div class="checklist-item" data-id="7">
+      <div class="check-box"></div>
+      <div>
+        <div class="item-title">🎓 Защитить ВКР на «Отлично»</div>
+        <div class="item-desc">Даёт 5 баллов в ЛЭТИ + моральное удовлетворение.</div>
+        <div class="item-deadline">⏰ Май 2027</div>
+      </div>
+    </div>
+    
+    <div class="checklist-item" data-id="8">
+      <div class="check-box"></div>
+      <div>
+        <div class="item-title">📂 Собрать все документы в одну папку</div>
+        <div class="item-desc">Сканы всех свидетельств, тезисов, писем — в облако.</div>
+        <div class="item-deadline">⏰ Май 2027</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: КАЛЬКУЛЯТОР -->
+<div class="content" id="tab-calc">
+  <div class="section-title">🧮 Калькулятор баллов</div>
+  <p style="font-size:13px;color:#888;margin-bottom:12px;">Выбери вуз и отметь, какие действия ты выполнишь</p>
+  
+  <div class="calc-vuz" id="calc-vuz">
+    <div class="calc-vuz-btn active" data-vuz="mipt">МФТИ</div>
+    <div class="calc-vuz-btn" data-vuz="mephi">МИФИ</div>
+    <div class="calc-vuz-btn" data-vuz="spbu">СПбГУ</div>
+    <div class="calc-vuz-btn" data-vuz="spbstu">СПбПУ</div>
+    <div class="calc-vuz-btn" data-vuz="leti">ЛЭТИ</div>
+    <div class="calc-vuz-btn" data-vuz="mirea">МИРЭА</div>
+  </div>
+  
+  <div id="calc-actions"></div>
+  
+  <div class="calc-total">
+    <div class="label">Твой прогноз ИД:</div>
+    <div class="value" id="calc-value">0</div>
+    <div class="max" id="calc-max">из макс. 0 баллов</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="tab-overview"><span class="icon">🎯</span>Обзор</div>
+  <div class="tab" data-tab="tab-matrix"><span class="icon">📊</span>Баллы</div>
+  <div class="tab" data-tab="tab-calendar"><span class="icon">📅</span>Сроки</div>
+  <div class="tab" data-tab="tab-checklist"><span class="icon">✅</span>Чек-лист</div>
+  <div class="tab" data-tab="tab-calc"><span class="icon">🧮</span>Калькулятор</div>
+</div>
+
+<script>
+  // Табы
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+  
+  // Чек-лист с сохранением
+  const STORAGE_KEY = 'magistratura_checklist';
+  let checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  
+  function renderChecklist() {
+    const total = document.querySelectorAll('.checklist-item').length;
+    const done = Object.values(checked).filter(v => v).length;
+    document.getElementById('progress-fill').style.width = (done / total * 100) + '%';
+    document.getElementById('progress-text').textContent = `${done} из ${total} выполнено`;
+    document.querySelectorAll('.checklist-item').forEach(item => {
+      const id = item.dataset.id;
+      if (checked[id]) item.classList.add('checked');
+      else item.classList.remove('checked');
+    });
+  }
+  
+  document.querySelectorAll('.checklist-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id;
+      checked[id] = !checked[id];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+      renderChecklist();
+    });
+  });
+  renderChecklist();
+  
+  // Калькулятор
+  const calcData = {
+    mipt: { name: 'МФТИ', max: 40, actions: [
+      { name: '📜 ПО для ЭВМ', points: 5 },
+      { name: '📝 Тезисы + доклад', points: 10 },
+      { name: '🏆 Победа в конкурсе работ', points: 40, note: 'если повезёт' }
+    ]},
+    mephi: { name: 'МИФИ', max: 15, actions: [
+      { name: '📜 ПО для ЭВМ', points: 5 },
+      { name: '📝 Тезисы + доклад', points: 6 },
+      { name: '✉️ Рекомендация (GPA≥4.0)', points: 3 },
+      { name: '💻 ФИЭБ (серебро)', points: 4 }
+    ]},
+    spbu: { name: 'СПбГУ', max: 50, actions: [
+      { name: '📜 ПО для ЭВМ', points: 10 },
+      { name: '📝 Тезисы + доклад (РИНЦ)', points: 10 }
+    ]},
+    spbstu: { name: 'СПбПУ', max: 10, actions: [
+      { name: '💻 ФИЭБ (серебро)', points: 8 },
+      { name: '💻 ФИЭБ (золото)', points: 10 }
+    ]},
+    leti: { name: 'ЛЭТИ', max: 75, actions: [
+      { name: '📜 ПО для ЭВМ', points: 5 },
+      { name: '📝 Тезисы + доклад', points: 5 },
+      { name: '✉️ Рекомендательное письмо', points: 10 },
+      { name: '🎓 ВКР «Отлично»', points: 5 }
+    ]},
+    mirea: { name: 'МИРЭА', max: 15, actions: [
+      { name: '📜 ПО для ЭВМ', points: 4 },
+      { name: '📝 Тезисы + доклад', points: 4 }
+    ]}
+  };
+  
+  let currentVuz = 'mipt';
+  let selectedActions = {};
+  
+  function renderCalc() {
+    const vuz = calcData[currentVuz];
+    if (!selectedActions[currentVuz]) selectedActions[currentVuz] = new Set();
+    const container = document.getElementById('calc-actions');
+    container.innerHTML = '';
+    vuz.actions.forEach((action, idx) => {
+      const div = document.createElement('div');
+      div.className = 'calc-action' + (selectedActions[currentVuz].has(idx) ? ' selected' : '');
+      div.innerHTML = `
+        <div>
+          <div style="font-size:14px;font-weight:600;">${action.name}</div>
+          ${action.note ? `<div style="font-size:11px;color:#888;margin-top:2px;">${action.note}</div>` : ''}
+        </div>
+        <div class="calc-points">+${action.points}</div>
+      `;
+      div.addEventListener('click', () => {
+        if (selectedActions[currentVuz].has(idx)) selectedActions[currentVuz].delete(idx);
+        else selectedActions[currentVuz].add(idx);
+        renderCalc();
+      });
+      container.appendChild(div);
+    });
+    let total = 0;
+    selectedActions[currentVuz].forEach(idx => total += vuz.actions[idx].points);
+    document.getElementById('calc-value').textContent = total;
+    document.getElementById('calc-max').textContent = `из макс. ${vuz.max} баллов`;
+  }
+  
+  document.querySelectorAll('.calc-vuz-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.calc-vuz-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentVuz = btn.dataset.vuz;
+      renderCalc();
+    });
+  });
+  renderCalc();
+</script>
+
+</body>
+</html>
